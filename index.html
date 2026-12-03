@@ -83,6 +83,27 @@
     .pulse-pop {
       animation: bouncePop 0.35s ease-out;
     }
+
+    /* スタンプがポンッと押されるアニメーション */
+    @keyframes stampSlam {
+      0% { transform: scale(2.4) rotate(-18deg); opacity: 0; }
+      60% { transform: scale(0.92) rotate(4deg); opacity: 1; }
+      80% { transform: scale(1.05) rotate(-2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+    }
+    .animate-stamp {
+      animation: stampSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* お祝いキラキラ浮遊アニメーション */
+    @keyframes floatUp {
+      0% { transform: translateY(10px) scale(0.8); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-20px) scale(1.1); opacity: 0; }
+    }
+    .animate-float {
+      animation: floatUp 1.4s ease-out infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -112,21 +133,26 @@
 
     <!-- ナビゲーションタブ（子どもが押しやすい大きいボタン） -->
     <nav class="bg-white/95 backdrop-blur border-b border-sky-100">
-      <div class="max-w-4xl mx-auto px-2 py-2 grid grid-cols-3 gap-2">
+      <div class="max-w-4xl mx-auto px-2 py-2 grid grid-cols-4 gap-1.5 sm:gap-2">
         <button id="tab-sim" onclick="switchTab('sim')"
-          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-2xl font-bold text-xs sm:text-base transition-all bg-sky-500 text-white shadow-sm">
+          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 sm:py-2.5 px-1 sm:px-2 rounded-2xl font-bold text-[11px] sm:text-base transition-all bg-sky-500 text-white shadow-sm">
           <span class="text-lg sm:text-xl">🎬</span>
           <span>うごきを みる</span>
         </button>
         <button id="tab-tips" onclick="switchTab('tips')"
-          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-2xl font-bold text-xs sm:text-base transition-all bg-slate-100 text-slate-600 hover:bg-sky-50">
+          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 sm:py-2.5 px-1 sm:px-2 rounded-2xl font-bold text-[11px] sm:text-base transition-all bg-slate-100 text-slate-600 hover:bg-sky-50">
           <span class="text-lg sm:text-xl">💡</span>
           <span>とぶ コツ</span>
         </button>
         <button id="tab-practice" onclick="switchTab('practice')"
-          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-2xl font-bold text-xs sm:text-base transition-all bg-slate-100 text-slate-600 hover:bg-sky-50">
+          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 sm:py-2.5 px-1 sm:px-2 rounded-2xl font-bold text-[11px] sm:text-base transition-all bg-slate-100 text-slate-600 hover:bg-sky-50">
           <span class="text-lg sm:text-xl">🏃</span>
           <span>れんしゅう</span>
+        </button>
+        <button id="tab-master" onclick="switchTab('master')"
+          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 sm:py-2.5 px-1 sm:px-2 rounded-2xl font-bold text-[11px] sm:text-base transition-all bg-slate-100 text-slate-600 hover:bg-amber-50">
+          <span class="text-lg sm:text-xl">🏆</span>
+          <span>マスター</span>
         </button>
       </div>
     </nav>
@@ -530,6 +556,173 @@
           </div>
         </div>
       </div>
+
+      <!-- 練習後にマスターページでスタンプを押すための導線 -->
+      <div class="bg-gradient-to-r from-amber-100 to-rose-100 rounded-3xl p-4 sm:p-5 border-2 border-amber-300 text-center space-y-2.5">
+        <p class="font-extrabold text-base sm:text-lg text-amber-900">
+          れんしゅうが おわったら スタンプを おそう！
+        </p>
+        <button onclick="switchTab('master')"
+          class="bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-extrabold text-base sm:text-lg px-6 py-3 rounded-2xl shadow-md transition-all inline-flex items-center gap-2">
+          <span>💮</span>
+          <span>きょうの きろく＆スタンプを おす</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- セクション4：なわとび マスター（レベル1〜10＆カレンダー） -->
+    <!-- ========================================================= -->
+    <section id="section-master" class="hidden space-y-6">
+
+      <!-- 1. なわとびマスター 現在のレベル＆進捗バナー -->
+      <div class="bg-gradient-to-br from-amber-400 via-orange-400 to-rose-400 text-white rounded-3xl p-4 sm:p-6 shadow-md relative overflow-hidden">
+        <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 text-center sm:text-left">
+            <div id="master-badge-icon" class="w-16 h-16 sm:w-20 sm:h-20 bg-white/25 backdrop-blur rounded-3xl flex items-center justify-center text-4xl sm:text-5xl shadow-inner shrink-0">
+              🥚
+            </div>
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 bg-white/25 px-3 py-0.5 rounded-full text-xs sm:text-sm font-extrabold">
+                <span>🏆 なわとび マスターへの みち</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-wide">
+                いまは <span id="master-current-level" class="text-yellow-200">レベル 0</span> <span class="text-base sm:text-lg opacity-90">/ 10</span>
+              </h2>
+              <p id="master-rank-title" class="text-sm sm:text-base font-bold text-amber-50">
+                しょうごう：はじまりの たまご
+              </p>
+            </div>
+          </div>
+
+          <!-- あつめたスタンプ数 -->
+          <div class="bg-white/20 backdrop-blur rounded-2xl px-4 py-2.5 text-center shrink-0 min-w-[130px]">
+            <p class="text-xs font-bold text-amber-100">あつめた スタンプ</p>
+            <p class="text-2xl sm:text-3xl font-extrabold">
+              <span id="master-stamp-count">0</span><span class="text-sm ml-1">こ</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- レベル進捗バー -->
+        <div class="relative z-10 mt-4 space-y-1.5">
+          <div class="flex justify-between text-xs sm:text-sm font-extrabold text-amber-50">
+            <span id="master-next-goal">つぎの もくひょう：レベル1 に チャレンジしよう！</span>
+            <span id="master-progress-pct">0%</span>
+          </div>
+          <div class="w-full h-4 bg-black/20 rounded-full overflow-hidden p-0.5">
+            <div id="master-progress-bar" class="h-full bg-yellow-300 rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. れんしゅう チェック＆スタンプをおす パネル -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-rose-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 pb-3">
+          <h3 class="text-lg sm:text-xl font-extrabold text-rose-700 flex items-center gap-2">
+            <span>✏️</span>
+            <span>れんしゅうを きろく しよう！</span>
+          </h3>
+          <div class="flex items-center gap-2 bg-rose-50 px-3 py-1.5 rounded-2xl border border-rose-200">
+            <span class="text-xs font-bold text-rose-600">ひづけ：</span>
+            <span id="selected-date-display" class="text-sm sm:text-base font-extrabold text-rose-800">きょう</span>
+          </div>
+        </div>
+
+        <!-- チェック①：どの練習をやった？ -->
+        <div class="space-y-2">
+          <p class="text-sm sm:text-base font-extrabold text-slate-700">
+            ① どの れんしゅうを やったかな？（いくつでも えらべるよ）
+          </p>
+          <div id="practice-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- JSでボタンを生成 -->
+          </div>
+        </div>
+
+        <!-- チェック②：どのレベルまでできた？ -->
+        <div class="space-y-2 pt-1">
+          <p class="text-sm sm:text-base font-extrabold text-slate-700">
+            ② どの レベルまで できたかな？（1つ えらんでね）
+          </p>
+          <div id="level-quick-picker" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+            <!-- JSでLv1〜Lv10のボタンを生成 -->
+          </div>
+          <p id="selected-level-preview" class="text-xs sm:text-sm font-bold text-sky-700 bg-sky-50 rounded-xl px-3 py-2 border border-sky-100">
+            レベルを えらぶと、クリアの じょうけんが でるよ！
+          </p>
+        </div>
+
+        <!-- スタンプを押すメインボタン -->
+        <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+          <button id="btn-save-stamp" onclick="savePracticeAndStamp()"
+            class="w-full sm:w-auto bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 active:scale-95 text-white font-extrabold text-base sm:text-lg px-7 py-3.5 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2">
+            <span class="text-xl">💮</span>
+            <span>たいへんよくできました スタンプを おす！</span>
+          </button>
+        </div>
+        <p id="record-validation-msg" class="hidden text-center text-sm font-extrabold text-rose-600 bg-rose-50 py-2 px-3 rounded-xl">
+          れんしゅうか レベルを 1つ いじょう えらんでね！
+        </p>
+      </div>
+
+      <!-- 3. がんばり カレンダー（スタンプ帳） -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-sky-200 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="changeCalendarMonth(-1)"
+            class="bg-sky-100 hover:bg-sky-200 active:scale-95 text-sky-800 font-extrabold px-3.5 py-2 rounded-2xl text-sm sm:text-base transition-all">
+            ◀ まえ
+          </button>
+          <h3 id="calendar-month-title" class="text-lg sm:text-xl font-extrabold text-sky-900">
+            2026ねん 12がつ
+          </h3>
+          <button onclick="changeCalendarMonth(1)"
+            class="bg-sky-100 hover:bg-sky-200 active:scale-95 text-sky-800 font-extrabold px-3.5 py-2 rounded-2xl text-sm sm:text-base transition-all">
+            つぎ ▶
+          </button>
+        </div>
+
+        <p class="text-center text-xs sm:text-sm font-bold text-slate-500">
+          👆 ひづけを おすと、そのひの きろくを みたり スタンプを おせるよ！
+        </p>
+
+        <!-- 曜日ヘッダー -->
+        <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs sm:text-sm font-extrabold">
+          <div class="text-rose-500 py-1">にち</div>
+          <div class="text-slate-600 py-1">げつ</div>
+          <div class="text-slate-600 py-1">か</div>
+          <div class="text-slate-600 py-1">すい</div>
+          <div class="text-slate-600 py-1">もく</div>
+          <div class="text-slate-600 py-1">きん</div>
+          <div class="text-sky-600 py-1">ど</div>
+        </div>
+
+        <!-- カレンダー日付グリッド -->
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2">
+          <!-- JSで生成 -->
+        </div>
+
+        <!-- 選択した日のきろく詳細ボックス -->
+        <div id="selected-day-detail" class="bg-sky-50 rounded-2xl p-3.5 border border-sky-100 text-sm sm:text-base font-bold text-slate-700">
+          <!-- JSで更新 -->
+        </div>
+      </div>
+
+      <!-- 4. レベル1〜10 ステップアップ一覧（文字＋イラスト図解） -->
+      <div class="space-y-3">
+        <div class="text-center space-y-1">
+          <h3 class="text-xl sm:text-2xl font-extrabold text-amber-900">
+            🌟 レベル 1〜10 チャレンジ いちらん
+          </h3>
+          <p class="text-sm sm:text-base text-slate-600 font-medium">
+            イラストを みて、1つずつ クリアして いこう！ カードを おすと そのレベルを えらべるよ。
+          </p>
+        </div>
+
+        <div id="level-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- JSでレベル1〜10のイラスト付きカードを生成 -->
+        </div>
+      </div>
+
     </section>
 
   </main>
@@ -539,26 +732,69 @@
     なわとび マスター ガイド — まいにち すこしずつ たのしく れんしゅうしよう！
   </footer>
 
+  <!-- お祝いスタンプ モーダル（alert不使用のカスタムUI） -->
+  <div id="stamp-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-amber-300 space-y-4 relative overflow-hidden">
+      <div class="absolute top-3 left-5 text-2xl animate-float">✨</div>
+      <div class="absolute top-5 right-6 text-2xl animate-float" style="animation-delay: 0.4s;">🎉</div>
+      <div class="absolute bottom-14 left-6 text-xl animate-float" style="animation-delay: 0.8s;">⭐</div>
+
+      <!-- たいへんよくできました 花丸スタンプ SVG -->
+      <div class="flex justify-center pt-2">
+        <div id="modal-stamp-visual" class="w-36 h-36 animate-stamp">
+          <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-md">
+            <!-- 花びらの外枠 -->
+            <circle cx="70" cy="70" r="62" fill="#fff1f2" stroke="#e11d48" stroke-width="5" stroke-dasharray="10 4" />
+            <circle cx="70" cy="70" r="53" fill="none" stroke="#e11d48" stroke-width="3" />
+            <!-- 内側の星飾り -->
+            <text x="70" y="38" text-anchor="middle" font-size="18">🌸</text>
+            <text x="70" y="64" text-anchor="middle" font-size="16" font-weight="900" fill="#e11d48" font-family="'M PLUS Rounded 1c', sans-serif">たいへん</text>
+            <text x="70" y="84" text-anchor="middle" font-size="16" font-weight="900" fill="#e11d48" font-family="'M PLUS Rounded 1c', sans-serif">よくできました</text>
+            <text x="70" y="108" text-anchor="middle" font-size="14" font-weight="800" fill="#f43f5e">★ ★ ★</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <h3 id="modal-stamp-title" class="text-xl sm:text-2xl font-extrabold text-rose-600">
+          やったね！スタンプ ゲット！
+        </h3>
+        <p id="modal-stamp-desc" class="text-sm sm:text-base font-bold text-slate-700 leading-relaxed">
+          カレンダーに スタンプを おしたよ！
+        </p>
+      </div>
+
+      <button onclick="closeStampModal()"
+        class="w-full bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-900 font-extrabold text-base py-3 rounded-2xl shadow-sm transition-all">
+        やったー！（とじる）
+      </button>
+    </div>
+  </div>
+
   <!-- ========================================================= -->
-  <!-- JavaScript：シミュレーター・タブ・リズム音                -->
+  <!-- JavaScript：シミュレーター・タブ・リズム音・マスター機能  -->
   <!-- ========================================================= -->
   <script>
     // =========================================================
     // 1. タブ切り替えロジック
     // =========================================================
     function switchTab(tabName) {
-      const sections = ['sim', 'tips', 'practice'];
+      const sections = ['sim', 'tips', 'practice', 'master'];
       sections.forEach((name) => {
         const sec = document.getElementById(`section-${name}`);
         const btn = document.getElementById(`tab-${name}`);
         if (name === tabName) {
           sec.classList.remove('hidden');
-          btn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-sky-50');
-          btn.classList.add('bg-sky-500', 'text-white', 'shadow-sm');
+          btn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-sky-50', 'hover:bg-amber-50');
+          if (name === 'master') {
+            btn.classList.add('bg-amber-500', 'text-white', 'shadow-sm');
+          } else {
+            btn.classList.add('bg-sky-500', 'text-white', 'shadow-sm');
+          }
         } else {
           sec.classList.add('hidden');
-          btn.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-sky-50');
-          btn.classList.remove('bg-sky-500', 'text-white', 'shadow-sm');
+          btn.classList.add('bg-slate-100', 'text-slate-600');
+          btn.classList.remove('bg-sky-500', 'bg-amber-500', 'text-white', 'shadow-sm');
         }
       });
 
@@ -572,6 +808,10 @@
         // 別タブに移動したらアニメーションとリズム音を停止
         if (isPlaying) togglePlay();
         if (isRhythmPlaying && tabName !== 'practice') toggleRhythm();
+      }
+
+      if (tabName === 'master') {
+        renderMasterPage();
       }
     }
 
@@ -1355,6 +1595,556 @@
     // =========================================================
     // 6. 初期化＆リサイズ対応
     // =========================================================
+    // 6. なわとびマスター（レベル1〜10・チェック・カレンダー）
+    // =========================================================
+
+    // レベル1〜10の定義データ
+    const LEVELS = [
+      {
+        level: 1,
+        emoji: '🐣',
+        rank: 'ジャンプ たまご',
+        title: 'ハイタッチ ジャンプ 5かい',
+        desc: 'なわなしで まえを みたまま、おうちの ひとの てに タッチしながら 5かい つづけて とべたら クリア！',
+        color: 'sky'
+      },
+      {
+        level: 2,
+        emoji: '🐥',
+        rank: 'なわとび ひよこ',
+        title: 'まわして とめて またぐ',
+        desc: 'りょうてで なわを まえに まわして あしの まえで とめて、あるいて またげたら クリア！',
+        color: 'sky'
+      },
+      {
+        level: 3,
+        emoji: '🐰',
+        rank: 'ぴょんぴょん うさぎ',
+        title: 'とめて りょうあし ジャンプ',
+        desc: 'あしの まえで とめた なわを、りょうあし そろえて ピョンと 1かい とびこせたら クリア！',
+        color: 'emerald'
+      },
+      {
+        level: 4,
+        emoji: '🐸',
+        rank: 'げんきな かえる',
+        title: 'とめずに 1かい とぶ！',
+        desc: 'なわを とめずに まわした いきおいで、1かい きれいに とびこせたら クリア！',
+        color: 'emerald'
+      },
+      {
+        level: 5,
+        emoji: '🦘',
+        rank: 'リズム カンガルー',
+        title: 'トントンとびで 2かい！',
+        desc: '「トン（こえる）・トン（リズム）」で 2かい つづけて とべたら クリア！ すごいぞ！',
+        color: 'amber'
+      },
+      {
+        level: 6,
+        emoji: '🐬',
+        rank: 'すいすい イルカ',
+        title: 'トントンとびで 5かい！',
+        desc: 'せなかを まっすぐ ロケットしせいで、トントンとびが 5かい つづいたら クリア！',
+        color: 'amber'
+      },
+      {
+        level: 7,
+        emoji: '🐆',
+        rank: 'スピード チーター',
+        title: 'トントンとびで 10かい！',
+        desc: 'おなじ ばしょで まえを みたまま、トントンとびが 10かい つづいたら クリア！',
+        color: 'orange'
+      },
+      {
+        level: 8,
+        emoji: '🚀',
+        rank: 'まっすぐ ロケット',
+        title: 'はやとび 5かい！',
+        desc: 'あいだの やすみなしで、1かい まわして 1かい とぶ（はやとび）が 5かい できたら クリア！',
+        color: 'purple'
+      },
+      {
+        level: 9,
+        emoji: '🦸',
+        rank: 'スーパー ジャンパー',
+        title: 'はやとび 10かい！',
+        desc: 'ひじを わきに ピタッと つけて、はやとびが 10かい つづけて できたら クリア！',
+        color: 'purple'
+      },
+      {
+        level: 10,
+        emoji: '👑',
+        rank: 'なわとび マスター',
+        title: '20かい れんぞく とび！',
+        desc: '20かい つづけて とべたら 大せいこう！ きみは りっぱな なわとび マスターだ！',
+        color: 'rose'
+      }
+    ];
+
+    // チェックできる練習メニュー
+    const PRACTICE_ITEMS = [
+      { id: 'step1', icon: '✋', label: 'ハイタッチ ジャンプ（なわなし）' },
+      { id: 'step2', icon: '🛑', label: 'まわして → とめて → とびこす' },
+      { id: 'step3', icon: '🌟', label: 'とめずに 1かいだけ とぶ' },
+      { id: 'step4', icon: '🐰', label: 'トントンとび・れんぞく チャレンジ' }
+    ];
+
+    // インメモリ状態管理（セッション中保持）
+    const todayObj = new Date();
+    let currentCalYear = todayObj.getFullYear();
+    let currentCalMonth = todayObj.getMonth(); // 0-11
+    let selectedDateStr = formatDateKey(todayObj);
+
+    // { 'YYYY-MM-DD': { practices: string[], level: number } }
+    const practiceLogs = {};
+
+    // フォームの一時選択状態
+    let draftPractices = new Set();
+    let draftLevel = 0;
+
+    // 日付を 'YYYY-MM-DD' に変換
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    // 日付表示を子ども向けにフォーマット
+    function formatDateJapanese(dateStr) {
+      const todayKey = formatDateKey(new Date());
+      const parts = dateStr.split('-');
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      if (dateStr === todayKey) {
+        return `きょう（${m}がつ${d}にち）`;
+      }
+      return `${m}がつ${d}にち`;
+    }
+
+    // これまでの最高到達レベルを計算
+    function getHighestUnlockedLevel() {
+      let maxLv = 0;
+      Object.values(practiceLogs).forEach((log) => {
+        if (log.level && log.level > maxLv) maxLv = log.level;
+      });
+      return maxLv;
+    }
+
+    // 各レベルのクリア条件イラスト（インラインSVG）
+    function getLevelIllustrationSvg(level) {
+      const baseBg = `<rect x="2" y="2" width="116" height="86" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2" />`;
+      const ground = `<line x1="12" y1="76" x2="108" y2="76" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" />`;
+
+      switch (level) {
+        case 1: // ハイタッチジャンプ
+          return `<svg viewBox="0 0 120 90" class="w-full h-auto">${baseBg}${ground}
+            <circle cx="42" cy="36" r="9" fill="#fde68a" stroke="#334155" stroke-width="2"/>
+            <line x1="42" y1="45" x2="42" y2="64" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+            <line x1="42" y1="50" x2="58" y2="30" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+            <text x="64" y="32" font-size="18">✋</text>
+            <path d="M42 74 L42 66" stroke="#0284c7" stroke-width="2" stroke-dasharray="2 2"/>
+            <text x="72" y="66" font-size="12" font-weight="bold" fill="#0284c7">×5かい</text>
+          </svg>`;
+        case 2: // まわして止めてまたぐ
+          return `<svg viewBox="0 0 120 90" class="w-full h-auto">${baseBg}${ground}
+            <circle cx="44" cy="34" r="9" fill="#fde68a" stroke="#334155" stroke-width="2"/>
+            <line x1="44" y1="43" x2="44" y2="62" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+            <path d="M44 62 L36 75 M44 62 L62 72" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="56" y1="76" x2="72" y2="76" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+            <text x="72" y="42" font-size="11" font-weight="bold" fill="#d97706">ピタッ!</text>
+            <text x="72" y="58" font-size="11" font-weight="bold" fill="#0284c7">またぐ</text>
+          </svg>`;
+        case 3: // 止めて両足ジャンプ
+          return `<svg viewBox="0 0 120 90" class="w-full h-auto">${baseBg}${ground}
+            <circle cx="52" cy="28" r="9" fill="#fde68a" stroke="#334155" stroke-width="2"/>
+            <line x1="52" y1="37" x2="52" y2="55" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+            <line x1="49" y1="55" x2="49" y2="65" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="55" y1="55" x2="55" y2="65" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M26 75 Q52 40 78 75" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="44" y1="76" x2="60" y2="76" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+            <text x="76" y="38" font-size="12" font-weight="bold" fill="#059669">ピョン!</text>
+          </svg>`;
+        case 4: // 止めずに1回跳ぶ
+          return `<svg viewBox="0 0 120 90" class="w-full h-auto">${baseBg}${ground}
+            <ellipse cx="56" cy="48" rx="28" ry="30" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 3"/>
+            <circle cx="56" cy="30" r="9" fill="#fde68a" stroke="#334155" stroke-width="2"/>
+            <line x1="56" y1="39" x2="56" y2="57" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+            <line x1="56" y1="57" x2="56" y2="67" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+            <text x="86" y="36" font-size="14" font-weight="900" fill="#059669">1かい!</text>
+          </svg>`;
+        case 5: // トントン2回
+        case 6: // トントン5回
+        case 7: // トントン10回
+          const countTxt = level === 5 ? '2かい' : level === 6 ? '5かい' : '10かい';
+          return `<svg viewBox="0 0 120 90" class="w-full h-auto">${baseBg}${ground}
+            <path d="M18 74 Q36 32 54 74" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M54 74 Q66 54 78 74" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="3 2" stroke-linecap="round"/>
+            <path d="M78 74 Q94 32 108 74" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+            <text x="20" y="30" font-size="11" font-weight="900" fill="#d97706">トン!</text>
+            <text x="54" y="50" font-size="10" font-weight="bold" fill="#b45309">トン</text>
+            <text x="74" y="28" font-size="13" font-weight="900" fill="#ea580c">${countTxt}!</text>
+          </svg>`;
+        case 8: // はやとび5回
+        case 9: // はやとび10回
+          const fastTxt = level === 8 ? '5かい' : '10かい';
+          return `<svg viewBox="0 0 120 90" class="w-full h-auto">${baseBg}${ground}
+            <path d="M16 74 Q31 32 46 74 Q61 32 76 74 Q91 32 106 74" fill="none" stroke="#8b5cf6" stroke-width="3.5" stroke-linecap="round"/>
+            <text x="60" y="25" text-anchor="middle" font-size="12" font-weight="900" fill="#6d28d9">はやとび ${fastTxt}!</text>
+          </svg>`;
+        case 10: // 20回マスター
+        default:
+          return `<svg viewBox="0 0 120 90" class="w-full h-auto">
+            <rect x="2" y="2" width="116" height="86" rx="12" fill="#fffbeb" stroke="#fbbf24" stroke-width="2.5" />
+            ${ground}
+            <text x="60" y="34" text-anchor="middle" font-size="24">👑</text>
+            <text x="60" y="56" text-anchor="middle" font-size="14" font-weight="900" fill="#e11d48">20かい れんぞく!</text>
+            <text x="60" y="71" text-anchor="middle" font-size="10" font-weight="800" fill="#d97706">なわとび マスター</text>
+          </svg>`;
+      }
+    }
+
+    // カレンダー用の小さな「たいへんよくできました」花丸スタンプSVG
+    function getMiniStampSvg() {
+      return `
+        <svg viewBox="0 0 60 60" class="w-8 h-8 sm:w-10 sm:h-10 mx-auto">
+          <circle cx="30" cy="30" r="26" fill="#fff1f2" stroke="#e11d48" stroke-width="2.8" stroke-dasharray="5 2.5" />
+          <circle cx="30" cy="30" r="21" fill="none" stroke="#e11d48" stroke-width="1.5" />
+          <text x="30" y="27" text-anchor="middle" font-size="8.5" font-weight="900" fill="#e11d48" font-family="'M PLUS Rounded 1c', sans-serif">よく</text>
+          <text x="30" y="39" text-anchor="middle" font-size="8.5" font-weight="900" fill="#e11d48" font-family="'M PLUS Rounded 1c', sans-serif">できた!</text>
+        </svg>
+      `;
+    }
+
+    // お祝いファンファーレ音（Web Audio API）
+    function playFanfareSound() {
+      const notes = [
+        { freq: 523.25, delay: 0, dur: 0.14 },    // ド
+        { freq: 659.25, delay: 0.11, dur: 0.14 }, // ミ
+        { freq: 783.99, delay: 0.22, dur: 0.14 }, // ソ
+        { freq: 1046.5, delay: 0.34, dur: 0.38 }  // 高いド
+      ];
+      notes.forEach((n) => {
+        setTimeout(() => playTone(n.freq, n.dur), n.delay * 1000);
+      });
+    }
+
+    // 日付を選んだときにその日の記録をフォームへ読み込む
+    function selectCalendarDate(dateStr) {
+      selectedDateStr = dateStr;
+      const existing = practiceLogs[dateStr];
+      draftPractices = new Set(existing ? existing.practices : []);
+      draftLevel = existing ? existing.level : 0;
+      document.getElementById('record-validation-msg').classList.add('hidden');
+      renderMasterPage();
+    }
+
+    // 練習チェック項目のトグル
+    function togglePracticeDraft(practiceId) {
+      if (draftPractices.has(practiceId)) {
+        draftPractices.delete(practiceId);
+      } else {
+        draftPractices.add(practiceId);
+      }
+      document.getElementById('record-validation-msg').classList.add('hidden');
+      renderPracticeChecklist();
+    }
+
+    // 到達レベルの選択
+    function selectLevelDraft(lv) {
+      draftLevel = lv;
+      document.getElementById('record-validation-msg').classList.add('hidden');
+      renderLevelQuickPicker();
+    }
+
+    // カードから直接レベルを選んで記録フォームへスクロール
+    function pickLevelFromCard(lv) {
+      draftLevel = lv;
+      renderLevelQuickPicker();
+      const formEl = document.getElementById('btn-save-stamp');
+      if (formEl) {
+        formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // 記録を保存してスタンプを押す！
+    function savePracticeAndStamp() {
+      const valMsg = document.getElementById('record-validation-msg');
+      if (draftPractices.size === 0 && draftLevel === 0) {
+        valMsg.classList.remove('hidden');
+        return;
+      }
+      valMsg.classList.add('hidden');
+
+      const prevMax = getHighestUnlockedLevel();
+      practiceLogs[selectedDateStr] = {
+        practices: Array.from(draftPractices),
+        level: draftLevel
+      };
+      const newMax = getHighestUnlockedLevel();
+
+      // UI全体を再描画
+      renderMasterPage();
+
+      // お祝いモーダルを表示
+      const modalTitle = document.getElementById('modal-stamp-title');
+      const modalDesc = document.getElementById('modal-stamp-desc');
+      const dateLabel = formatDateJapanese(selectedDateStr);
+
+      if (newMax > prevMax) {
+        const lvInfo = LEVELS[newMax - 1];
+        modalTitle.textContent = `🎉 レベル ${newMax} クリア！`;
+        modalDesc.innerHTML = `${dateLabel} の カレンダーに <strong>たいへんよくできました スタンプ</strong>を おしたよ！<br>「${lvInfo.title}」すごいね！`;
+      } else {
+        modalTitle.textContent = '💮 たいへん よく できました！';
+        modalDesc.innerHTML = `${dateLabel} の カレンダーに スタンプを おしたよ！<br>まいにち れんしゅう して どんどん じょうずに なってるね！`;
+      }
+
+      // スタンプアニメーションを再発火
+      const visual = document.getElementById('modal-stamp-visual');
+      visual.classList.remove('animate-stamp');
+      void visual.offsetWidth;
+      visual.classList.add('animate-stamp');
+
+      document.getElementById('stamp-modal').classList.remove('hidden');
+      playFanfareSound();
+    }
+
+    function closeStampModal() {
+      document.getElementById('stamp-modal').classList.add('hidden');
+    }
+
+    // カレンダー月移動
+    function changeCalendarMonth(delta) {
+      currentCalMonth += delta;
+      if (currentCalMonth < 0) {
+        currentCalMonth = 11;
+        currentCalYear -= 1;
+      } else if (currentCalMonth > 11) {
+        currentCalMonth = 0;
+        currentCalYear += 1;
+      }
+      renderCalendar();
+    }
+
+    // マスターページ全体を描画
+    function renderMasterPage() {
+      renderMasterHeader();
+      renderPracticeChecklist();
+      renderLevelQuickPicker();
+      renderCalendar();
+      renderLevelCards();
+    }
+
+    // 1) 上部ステータスバナー描画
+    function renderMasterHeader() {
+      const maxLv = getHighestUnlockedLevel();
+      const stampCount = Object.keys(practiceLogs).length;
+      const pct = Math.round((maxLv / 10) * 100);
+
+      document.getElementById('master-current-level').textContent = `レベル ${maxLv}`;
+      document.getElementById('master-stamp-count').textContent = stampCount;
+      document.getElementById('master-progress-pct').textContent = `${pct}%`;
+      document.getElementById('master-progress-bar').style.width = `${pct}%`;
+
+      if (maxLv === 0) {
+        document.getElementById('master-badge-icon').textContent = '🥚';
+        document.getElementById('master-rank-title').textContent = 'しょうごう：はじまりの たまご';
+        document.getElementById('master-next-goal').textContent = 'つぎの もくひょう：レベル1 に チャレンジしよう！';
+      } else {
+        const info = LEVELS[maxLv - 1];
+        document.getElementById('master-badge-icon').textContent = info.emoji;
+        document.getElementById('master-rank-title').textContent = `しょうごう：${info.rank}`;
+        if (maxLv < 10) {
+          const nextInfo = LEVELS[maxLv];
+          document.getElementById('master-next-goal').textContent = `つぎの もくひょう：レベル${nextInfo.level}「${nextInfo.title}」`;
+        } else {
+          document.getElementById('master-next-goal').textContent = '👑 おめでとう！ぜんぶの レベルを クリアしたよ！';
+        }
+      }
+
+      document.getElementById('selected-date-display').textContent = formatDateJapanese(selectedDateStr);
+    }
+
+    // 2) 練習チェックリスト描画
+    function renderPracticeChecklist() {
+      const container = document.getElementById('practice-checklist');
+      container.innerHTML = PRACTICE_ITEMS.map((item) => {
+        const checked = draftPractices.has(item.id);
+        const activeStyle = checked
+          ? 'bg-emerald-50 border-emerald-400 text-emerald-900 shadow-sm'
+          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100';
+        const mark = checked ? '✅' : '⬜';
+        return `
+          <button type="button" onclick="togglePracticeDraft('${item.id}')"
+            class="flex items-center gap-2.5 p-3 rounded-2xl border-2 text-left font-bold text-sm sm:text-base transition-all active:scale-98 ${activeStyle}">
+            <span class="text-lg shrink-0">${mark}</span>
+            <span class="text-lg shrink-0">${item.icon}</span>
+            <span class="leading-snug">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 3) レベル1〜10のクイック選択ボタン描画
+    function renderLevelQuickPicker() {
+      const container = document.getElementById('level-quick-picker');
+      const preview = document.getElementById('selected-level-preview');
+
+      container.innerHTML = LEVELS.map((lv) => {
+        const isSelected = draftLevel === lv.level;
+        const btnClass = isSelected
+          ? 'bg-amber-500 text-white border-amber-600 shadow-md scale-105'
+          : 'bg-white text-slate-700 border-slate-200 hover:bg-amber-50';
+        return `
+          <button type="button" onclick="selectLevelDraft(${lv.level})"
+            class="py-2 px-1 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition-all flex flex-col items-center justify-center ${btnClass}">
+            <span class="text-base leading-none">${lv.emoji}</span>
+            <span class="mt-0.5">Lv.${lv.level}</span>
+          </button>
+        `;
+      }).join('');
+
+      if (draftLevel > 0) {
+        const info = LEVELS[draftLevel - 1];
+        preview.innerHTML = `<span class="text-amber-600">★ レベル${info.level}「${info.title}」</span>：${info.desc}`;
+      } else {
+        preview.textContent = 'レベルを えらぶと、クリアの じょうけんが でるよ！（れんしゅう チェックだけでも スタンプを おせるよ）';
+      }
+    }
+
+    // 4) カレンダー描画
+    function renderCalendar() {
+      document.getElementById('calendar-month-title').textContent = `${currentCalYear}ねん ${currentCalMonth + 1}がつ`;
+
+      const grid = document.getElementById('calendar-grid');
+      const firstDay = new Date(currentCalYear, currentCalMonth, 1).getDay();
+      const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
+      const todayKey = formatDateKey(new Date());
+
+      let cellsHtml = '';
+
+      // 月初めの空白セル
+      for (let i = 0; i < firstDay; i++) {
+        cellsHtml += `<div class="h-16 sm:h-20 rounded-xl bg-slate-50/50"></div>`;
+      }
+
+      // 各日付セル
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${currentCalYear}-${String(currentCalMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const log = practiceLogs[dStr];
+        const isSelected = dStr === selectedDateStr;
+        const isToday = dStr === todayKey;
+
+        let cellBorder = 'border-slate-200 bg-white hover:bg-sky-50';
+        if (isSelected) {
+          cellBorder = 'border-amber-400 bg-amber-50 ring-2 ring-amber-300';
+        } else if (log) {
+          cellBorder = 'border-rose-200 bg-rose-50/40 hover:bg-rose-50';
+        }
+
+        const dayNumColor = isToday
+          ? 'bg-sky-500 text-white px-1.5 rounded-full'
+          : 'text-slate-700';
+
+        cellsHtml += `
+          <button type="button" onclick="selectCalendarDate('${dStr}')"
+            class="h-16 sm:h-20 p-1 rounded-xl border-2 transition-all flex flex-col items-center justify-between overflow-hidden ${cellBorder}">
+            <div class="w-full flex items-center justify-between px-0.5">
+              <span class="text-[11px] sm:text-xs font-extrabold ${dayNumColor}">${day}</span>
+              ${log && log.level > 0 ? `<span class="text-[9px] sm:text-[10px] font-extrabold bg-amber-400 text-slate-900 px-1 rounded">Lv${log.level}</span>` : ''}
+            </div>
+            <div class="flex-1 flex items-center justify-center">
+              ${log ? getMiniStampSvg() : '<span class="text-[10px] text-slate-300">・</span>'}
+            </div>
+          </button>
+        `;
+      }
+
+      grid.innerHTML = cellsHtml;
+
+      // 選択中の日の詳細表示
+      const detailEl = document.getElementById('selected-day-detail');
+      const selectedLog = practiceLogs[selectedDateStr];
+      const dateLabel = formatDateJapanese(selectedDateStr);
+
+      if (selectedLog) {
+        const pNames = selectedLog.practices
+          .map((id) => {
+            const found = PRACTICE_ITEMS.find((p) => p.id === id);
+            return found ? `${found.icon}${found.label}` : '';
+          })
+          .filter(Boolean);
+
+        const lvText = selectedLog.level > 0
+          ? `🏆 レベル ${selectedLog.level}（${LEVELS[selectedLog.level - 1].title}）`
+          : 'れんしゅう がんばったよ！';
+
+        detailEl.innerHTML = `
+          <div class="flex flex-col gap-1">
+            <div class="text-rose-600 font-extrabold">💮 ${dateLabel} の きろく：たいへんよくできました！</div>
+            <div class="text-amber-700">${lvText}</div>
+            ${pNames.length > 0 ? `<div class="text-xs sm:text-sm text-slate-600">やったこと：${pNames.join(' ／ ')}</div>` : ''}
+          </div>
+        `;
+      } else {
+        detailEl.innerHTML = `
+          <div class="text-slate-600">
+            📅 <strong>${dateLabel}</strong> は まだ スタンプが ないよ。うえの ボタンから れんしゅうを きろくして スタンプを おそう！
+          </div>
+        `;
+      }
+    }
+
+    // 5) レベル1〜10のイラスト付きカード一覧を描画
+    function renderLevelCards() {
+      const container = document.getElementById('level-cards-container');
+      const maxLv = getHighestUnlockedLevel();
+
+      container.innerHTML = LEVELS.map((lv) => {
+        const isCleared = lv.level <= maxLv;
+        const isNext = lv.level === maxLv + 1;
+
+        let cardStyle = 'bg-white border-slate-200';
+        let badgeHtml = `<span class="text-xs font-bold text-slate-400">これから</span>`;
+
+        if (isCleared) {
+          cardStyle = 'bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-300 shadow-sm';
+          badgeHtml = `<span class="bg-amber-400 text-slate-900 text-xs font-extrabold px-2.5 py-0.5 rounded-full">👑 クリア！</span>`;
+        } else if (isNext) {
+          cardStyle = 'bg-sky-50/70 border-sky-400 shadow-md ring-2 ring-sky-200';
+          badgeHtml = `<span class="bg-sky-500 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">🔥 つぎは これ！</span>`;
+        }
+
+        return `
+          <div onclick="pickLevelFromCard(${lv.level})"
+            class="cursor-pointer rounded-3xl p-3.5 sm:p-4 border-2 transition-all hover:scale-[1.01] active:scale-[0.99] flex items-center gap-3.5 ${cardStyle}">
+            <div class="w-24 sm:w-28 shrink-0">
+              ${getLevelIllustrationSvg(lv.level)}
+            </div>
+            <div class="flex-1 space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-extrabold text-sm sm:text-base text-slate-800">
+                  ${lv.emoji} レベル ${lv.level}
+                </span>
+                ${badgeHtml}
+              </div>
+              <h4 class="font-extrabold text-sm sm:text-base text-sky-900 leading-snug">
+                ${lv.title}
+              </h4>
+              <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
+                ${lv.desc}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 7. 初期化＆リサイズ対応
+    // =========================================================
     window.addEventListener('resize', () => {
       resizeCanvas();
       drawSimulation();
@@ -1364,6 +2154,7 @@
       resizeCanvas();
       updateCommentary();
       drawSimulation();
+      renderMasterPage();
     });
   </script>
 </body>
