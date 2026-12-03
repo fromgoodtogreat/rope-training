@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>なわとび マスター ガイド</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 子どもが読みやすい丸ゴシックフォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* 全体のフォントとベーススタイル */
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+      background-color: #f0f9ff;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* 子どもが指で動かしやすい大きめのスライダー */
+    input[type="range"].kid-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 18px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].kid-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 4px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].kid-slider::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].kid-slider::-moz-range-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 4px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.45);
+      cursor: pointer;
+    }
+
+    /* キャンバスをくっきり表示 */
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: pan-y;
+    }
+
+    /* ふりがな（ルビ）の見やすさ調整 */
+    ruby rt {
+      font-size: 0.65em;
+      color: #475569;
+      font-weight: 500;
+    }
+
+    /* リズムボタンのアニメーション */
+    @keyframes bouncePop {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .pulse-pop {
+      animation: bouncePop 0.35s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-gradient-to-r from-sky-500 to-blue-500 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <!-- なわとびアイコン（SVG） -->
+        <div class="bg-white/20 p-2 rounded-2xl backdrop-blur-sm">
+          <svg class="w-7 h-7 text-yellow-300" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 26 C6 6, 30 6, 30 26" stroke="#fde047" stroke-width="3.2" />
+            <line x1="6" y1="22" x2="6" y2="30" stroke="#ffffff" stroke-width="4" />
+            <line x1="30" y1="22" x2="30" y2="30" stroke="#ffffff" stroke-width="4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-wide leading-tight">
+            なわとび マスター ガイド
+          </h1>
+          <p class="text-xs sm:text-sm text-sky-100 font-medium">
+            うごきを みて、2かい つづけて とんでみよう！
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ナビゲーションタブ（子どもが押しやすい大きいボタン） -->
+    <nav class="bg-white/95 backdrop-blur border-b border-sky-100">
+      <div class="max-w-4xl mx-auto px-2 py-2 grid grid-cols-3 gap-2">
+        <button id="tab-sim" onclick="switchTab('sim')"
+          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-2xl font-bold text-xs sm:text-base transition-all bg-sky-500 text-white shadow-sm">
+          <span class="text-lg sm:text-xl">🎬</span>
+          <span>うごきを みる</span>
+        </button>
+        <button id="tab-tips" onclick="switchTab('tips')"
+          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-2xl font-bold text-xs sm:text-base transition-all bg-slate-100 text-slate-600 hover:bg-sky-50">
+          <span class="text-lg sm:text-xl">💡</span>
+          <span>とぶ コツ</span>
+        </button>
+        <button id="tab-practice" onclick="switchTab('practice')"
+          class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-2xl font-bold text-xs sm:text-base transition-all bg-slate-100 text-slate-600 hover:bg-sky-50">
+          <span class="text-lg sm:text-xl">🏃</span>
+          <span>れんしゅう</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-6">
+
+    <!-- ========================================================= -->
+    <!-- セクション1：シミュレーター（うごきを みる）              -->
+    <!-- ========================================================= -->
+    <section id="section-sim" class="space-y-4">
+      <!-- モード切り替えボタン -->
+      <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-sm border-2 border-sky-100">
+        <p class="text-center text-sm sm:text-base font-bold text-slate-700 mb-2.5">
+          👇 みたい うごきを えらんでね！
+        </p>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="mode-fail" onclick="setSimMode('fail')"
+            class="mode-btn py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition-all flex flex-col items-center justify-center gap-0.5 bg-rose-500 text-white border-rose-600 shadow-md">
+            <span class="text-lg">💦 しっぱい</span>
+            <span class="text-[11px] sm:text-xs font-medium opacity-95">せなかが まるい</span>
+          </button>
+
+          <button id="mode-success" onclick="setSimMode('success')"
+            class="mode-btn py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition-all flex flex-col items-center justify-center gap-0.5 bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50">
+            <span class="text-lg">✨ せいこう</span>
+            <span class="text-[11px] sm:text-xs font-medium opacity-90">まっすぐ・トントン</span>
+          </button>
+
+          <button id="mode-compare" onclick="setSimMode('compare')"
+            class="mode-btn py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition-all flex flex-col items-center justify-center gap-0.5 bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50">
+            <span class="text-lg">👀 くらべる</span>
+            <span class="text-[11px] sm:text-xs font-medium opacity-90">2つ ならべる</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- キャンバス＆解説エリア -->
+      <div class="bg-white rounded-3xl p-3 sm:p-5 shadow-md border-2 border-sky-100 space-y-4">
+        <!-- アニメーションキャンバス -->
+        <div id="canvas-wrapper" class="relative w-full h-[270px] sm:h-[340px] bg-gradient-to-b from-sky-50 to-amber-50/40 rounded-2xl overflow-hidden border-2 border-sky-200">
+          <canvas id="simCanvas"></canvas>
+          <!-- 右上の現在のステップバッジ -->
+          <div id="phase-badge" class="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-slate-700 shadow-sm border border-slate-200">
+            じゅんび
+          </div>
+        </div>
+
+        <!-- リアルタイム解説ふきだし -->
+        <div id="commentary-box" class="rounded-2xl p-3.5 sm:p-4 border-2 transition-colors bg-rose-50 border-rose-200">
+          <div class="flex items-start gap-3">
+            <div id="commentary-icon" class="text-2xl sm:text-3xl shrink-0 mt-0.5">👀</div>
+            <div class="space-y-1">
+              <p id="commentary-title" class="font-extrabold text-base sm:text-lg text-rose-800">
+                したを みて しまっているよ！
+              </p>
+              <p id="commentary-desc" class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium">
+                なわを みようと して したを むくと、せなかが まるく なってしまうよ。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- スライダー操作パネル -->
+        <div class="bg-slate-50 rounded-2xl p-3.5 sm:p-4 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600">
+            <span>👈 スライドを うごかして みてね 👉</span>
+            <span id="progress-label" class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">0%</span>
+          </div>
+
+          <!-- スライダー本体 -->
+          <div class="pt-1 pb-2">
+            <input id="sim-slider" type="range" min="0" max="100" step="0.5" value="0" class="kid-slider" />
+            <!-- 目盛りラベル -->
+            <div class="flex justify-between text-[11px] sm:text-xs font-bold text-slate-500 mt-1.5 px-1">
+              <span>スタート</span>
+              <span class="text-sky-600">① 1かいめ</span>
+              <span>ちゃくち</span>
+              <span class="text-amber-600">② 2かいめ</span>
+              <span>おわり</span>
+            </div>
+          </div>
+
+          <!-- 再生・スロー・リセットボタン -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <button id="btn-play" onclick="togglePlay()"
+              class="flex items-center gap-2 bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-extrabold text-sm sm:text-base px-5 py-2.5 rounded-2xl shadow-sm transition-all">
+              <span id="play-icon">▶️</span>
+              <span id="play-text">うごかす</span>
+            </button>
+
+            <button id="btn-slow" onclick="toggleSlow()"
+              class="flex items-center gap-1.5 bg-white hover:bg-amber-50 active:scale-95 text-slate-700 border-2 border-slate-300 font-bold text-sm sm:text-base px-4 py-2.5 rounded-2xl transition-all">
+              <span>🐢</span>
+              <span id="slow-text">ゆっくり：オフ</span>
+            </button>
+
+            <button onclick="resetSim()"
+              class="flex items-center gap-1.5 bg-white hover:bg-slate-100 active:scale-95 text-slate-600 border-2 border-slate-200 font-bold text-sm sm:text-base px-4 py-2.5 rounded-2xl transition-all">
+              <span>🔄</span>
+              <span>さいしょから</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- なぜつまずくの？かんたんまとめ -->
+      <div class="bg-amber-50 rounded-3xl p-4 sm:p-5 border-2 border-amber-200 space-y-2">
+        <h2 class="font-extrabold text-base sm:text-lg text-amber-900 flex items-center gap-2">
+          <span>🤔</span>
+          <span>なぜ 2かいめが ひっかかるの？</span>
+        </h2>
+        <p class="text-sm sm:text-base text-amber-950 leading-relaxed font-medium">
+          あしもとの なわを みて <strong>せなかが まるく</strong> なると、1かいめを とんだ あとに <strong>からだが まえに たおれて</strong> しまうよ。<br>
+          だから すぐにつぎの ジャンプが できなくて、2かいめで ひっかかりやすく なるんだ！
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- セクション2：じょうずに とぶ コツ（きほん）               -->
+    <!-- ========================================================= -->
+    <section id="section-tips" class="hidden space-y-5">
+      <div class="text-center space-y-1">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-sky-900">
+          🌟 じょうずに とぶ 4つの コツ
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 font-medium">
+          これだけ おぼえれば ばっちり！ えを みて まねしてみよう。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- コツ1：めせん -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-sky-100 flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <span class="bg-sky-500 text-white font-extrabold w-8 h-8 rounded-full flex items-center justify-center shrink-0">1</span>
+            <h3 class="text-lg font-extrabold text-slate-800">まっすぐ まえを みよう！</h3>
+          </div>
+          <!-- 図解SVG -->
+          <div class="bg-sky-50/70 rounded-2xl p-3 border border-sky-100">
+            <svg viewBox="0 0 280 120" class="w-full h-auto">
+              <!-- ダメな例 -->
+              <rect x="8" y="8" width="124" height="104" rx="14" fill="#fff1f2" stroke="#fecdd3" stroke-width="2" />
+              <text x="20" y="28" font-size="13" font-weight="bold" fill="#e11d48">❌ したをみる</text>
+              <!-- 丸まった頭と体 -->
+              <circle cx="62" cy="56" r="13" fill="#fde68a" stroke="#334155" stroke-width="2.5" />
+              <circle cx="68" cy="60" r="2" fill="#334155" />
+              <path d="M55 68 Q45 85 56 102" fill="none" stroke="#e11d48" stroke-width="5" stroke-linecap="round" />
+              <!-- 下向き矢印 -->
+              <path d="M72 64 L92 96" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="4 3" />
+              <polygon points="94,100 86,95 93,91" fill="#e11d48" />
+              <text x="74" y="106" font-size="10" font-weight="bold" fill="#be123c">なわ</text>
+
+              <!-- 良い例 -->
+              <rect x="148" y="8" width="124" height="104" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2" />
+              <text x="160" y="28" font-size="13" font-weight="bold" fill="#059669">⭕ まえをみる</text>
+              <!-- まっすぐな頭と体 -->
+              <circle cx="185" cy="52" r="13" fill="#fde68a" stroke="#334155" stroke-width="2.5" />
+              <circle cx="192" cy="50" r="2" fill="#334155" />
+              <line x1="185" y1="65" x2="185" y2="102" stroke="#059669" stroke-width="5" stroke-linecap="round" />
+              <!-- 前向き矢印と星 -->
+              <line x1="200" y1="50" x2="236" y2="50" stroke="#059669" stroke-width="2.5" stroke-dasharray="4 3" />
+              <polygon points="242,50 234,45 234,55" fill="#059669" />
+              <text x="245" y="56" font-size="18">⭐</text>
+            </svg>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+            なわは <strong class="text-sky-700">みなくても だいじょうぶ！</strong> まえの かべや おとうさん・おかあさんの かおを みて とぼう。
+          </p>
+        </div>
+
+        <!-- コツ2：しせい -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-emerald-100 flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <span class="bg-emerald-500 text-white font-extrabold w-8 h-8 rounded-full flex items-center justify-center shrink-0">2</span>
+            <h3 class="text-lg font-extrabold text-slate-800">せなかを ピン！ロケットしせい</h3>
+          </div>
+          <!-- 図解SVG -->
+          <div class="bg-emerald-50/70 rounded-2xl p-3 border border-emerald-100">
+            <svg viewBox="0 0 280 120" class="w-full h-auto">
+              <!-- だんごむし -->
+              <rect x="8" y="8" width="124" height="104" rx="14" fill="#fff1f2" stroke="#fecdd3" stroke-width="2" />
+              <text x="18" y="28" font-size="12" font-weight="bold" fill="#e11d48">❌ だんごむし</text>
+              <path d="M55 45 C35 60, 35 88, 65 98" fill="none" stroke="#e11d48" stroke-width="6" stroke-linecap="round" />
+              <circle cx="66" cy="44" r="10" fill="#fde68a" stroke="#334155" stroke-width="2" />
+              <text x="72" y="80" font-size="11" font-weight="bold" fill="#be123c">まえに</text>
+              <text x="72" y="94" font-size="11" font-weight="bold" fill="#be123c">たおれる</text>
+
+              <!-- ロケット -->
+              <rect x="148" y="8" width="124" height="104" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2" />
+              <text x="158" y="28" font-size="12" font-weight="bold" fill="#059669">⭕ ロケット！</text>
+              <line x1="192" y1="42" x2="192" y2="100" stroke="#059669" stroke-width="6" stroke-linecap="round" />
+              <circle cx="192" cy="42" r="10" fill="#fde68a" stroke="#334155" stroke-width="2" />
+              <text x="215" y="70" font-size="24">🚀</text>
+              <text x="206" y="96" font-size="11" font-weight="bold" fill="#047857">まっすぐ！</text>
+            </svg>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+            だんごむし みたいに まるく ならないで、<strong class="text-emerald-700">ロケットみたいに まっすぐ</strong> たって とぶと 2かいめが らくに とべるよ。
+          </p>
+        </div>
+
+        <!-- コツ3：うでとて -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-amber-100 flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <span class="bg-amber-500 text-white font-extrabold w-8 h-8 rounded-full flex items-center justify-center shrink-0">3</span>
+            <h3 class="text-lg font-extrabold text-slate-800">ひじは わきに ピタッ！</h3>
+          </div>
+          <!-- 図解SVG -->
+          <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-100">
+            <svg viewBox="0 0 280 120" class="w-full h-auto">
+              <!-- 正面から見た正しい手の位置 -->
+              <rect x="8" y="8" width="264" height="104" rx="14" fill="#ffffff" stroke="#fde68a" stroke-width="2" />
+              <!-- 頭と体 -->
+              <circle cx="100" cy="34" r="12" fill="#fde68a" stroke="#334155" stroke-width="2.2" />
+              <rect x="86" y="48" width="28" height="36" rx="10" fill="#38bdf8" stroke="#334155" stroke-width="2.2" />
+              <!-- 腕（わきをしめて腰の横） -->
+              <path d="M86 54 L76 74 L60 76" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M114 54 L124 74 L140 76" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- 手首の小さな円 -->
+              <circle cx="56" cy="76" r="9" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="3 2" />
+              <circle cx="144" cy="76" r="9" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="3 2" />
+              <!-- 説明テキスト -->
+              <text x="166" y="46" font-size="13" font-weight="bold" fill="#b45309">ては おなかの よこ！</text>
+              <text x="166" y="68" font-size="12" font-weight="bold" fill="#475569">てくびで</text>
+              <text x="166" y="86" font-size="12" font-weight="bold" fill="#475569">ちいさく くるくる🌀</text>
+            </svg>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+            うでを おおきく ふりまわすと からだが ぶれるよ。<strong class="text-amber-700">ひじを わきに つけて</strong>、てくびで ちいさく まわそう！
+          </p>
+        </div>
+
+        <!-- コツ4：ジャンプとリズム -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-purple-100 flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <span class="bg-purple-500 text-white font-extrabold w-8 h-8 rounded-full flex items-center justify-center shrink-0">4</span>
+            <h3 class="text-lg font-extrabold text-slate-800">つま先で「トン・トン」とび！</h3>
+          </div>
+          <!-- 図解SVG -->
+          <div class="bg-purple-50/70 rounded-2xl p-3 border border-purple-100">
+            <svg viewBox="0 0 280 120" class="w-full h-auto">
+              <rect x="8" y="8" width="264" height="104" rx="14" fill="#ffffff" stroke="#e9d5ff" stroke-width="2" />
+              <!-- 地面 -->
+              <line x1="25" y1="95" x2="255" y2="95" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+              <!-- 1回目のジャンプ（なわを越える） -->
+              <path d="M40 93 Q75 35 110 93" fill="none" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round" />
+              <text x="52" y="34" font-size="13" font-weight="bold" fill="#6d28d9">トン！(とぶ)</text>
+              <!-- 2回目の小ジャンプ（リズム） -->
+              <path d="M110 93 Q138 64 166 93" fill="none" stroke="#a78bfa" stroke-width="3.5" stroke-dasharray="5 3" stroke-linecap="round" />
+              <text x="115" y="58" font-size="12" font-weight="bold" fill="#7c3aed">トン(やすみ)</text>
+              <!-- 次のなわ越え -->
+              <path d="M166 93 Q201 35 236 93" fill="none" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round" />
+              <text x="180" y="34" font-size="13" font-weight="bold" fill="#6d28d9">トン！(とぶ)</text>
+            </svg>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+            かかとを ドシンと つけずに、<strong class="text-purple-700">つまさきで かるく</strong> はねよう！「トン（なわをこえる）・トン（リズム）」にすると 2かいめが とても やりやすいよ！
+          </p>
+        </div>
+      </div>
+
+      <!-- なわの長さチェック（おうちの人と確認） -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-sky-200">
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+          <div class="w-full sm:w-44 shrink-0 bg-sky-50 rounded-2xl p-3 border border-sky-100">
+            <svg viewBox="0 0 140 120" class="w-full h-auto">
+              <!-- 子ども -->
+              <circle cx="70" cy="24" r="11" fill="#fde68a" stroke="#334155" stroke-width="2.2" />
+              <rect x="57" y="37" width="26" height="36" rx="8" fill="#60a5fa" stroke="#334155" stroke-width="2.2" />
+              <line x1="63" y1="73" x2="63" y2="104" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+              <line x1="77" y1="73" x2="77" y2="104" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+              <!-- なわを踏んでいる -->
+              <path d="M36 46 Q36 108 70 108 Q104 108 104 46" fill="none" stroke="#f59e0b" stroke-width="3.5" />
+              <!-- 持ち手（わき〜むねの高さ） -->
+              <line x1="36" y1="36" x2="36" y2="50" stroke="#ef4444" stroke-width="5" stroke-linecap="round" />
+              <line x1="104" y1="36" x2="104" y2="50" stroke="#ef4444" stroke-width="5" stroke-linecap="round" />
+              <!-- 高さの点線 -->
+              <line x1="25" y1="44" x2="115" y2="44" stroke="#10b981" stroke-width="2" stroke-dasharray="3 3" />
+            </svg>
+          </div>
+          <div class="space-y-1.5 text-center sm:text-left">
+            <span class="inline-block bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1 rounded-full">
+              📏 はじめる まえの チェック
+            </span>
+            <h3 class="text-lg font-extrabold text-slate-800">
+              なわの ながさは あっているかな？
+            </h3>
+            <p class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+              りょうあしで なわの まんなかを ふんで、もちてを ぴんと もちあげた ときに、<strong>むね〜わきのした</strong> の たかさに くるのが ちょうどいい ながさだよ！
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- セクション3：れんしゅうの じゅんばん（ステップ）          -->
+    <!-- ========================================================= -->
+    <section id="section-practice" class="hidden space-y-5">
+      <div class="text-center space-y-1">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-sky-900">
+          🏃 まいにち 3ふん！4ステップ れんしゅう
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 font-medium">
+          ながく やらなくて だいじょうぶ！ すこしずつ まいにち やるのが ちかみちだよ。
+        </p>
+      </div>
+
+      <!-- 音でリズムを練習できるミニツール -->
+      <div class="bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-3xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-1 text-center sm:text-left">
+          <h3 class="text-lg font-extrabold flex items-center justify-center sm:justify-start gap-2">
+            <span>🎵</span>
+            <span>「トン・トン」リズム きいてみよう！</span>
+          </h3>
+          <p class="text-xs sm:text-sm text-purple-100 font-medium">
+            おとに あわせて ジャンプの れんしゅうが できるよ。
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div id="beat-indicator" class="w-16 h-12 rounded-2xl bg-white/20 flex items-center justify-center font-extrabold text-base tracking-wider">
+            トン
+          </div>
+          <button id="btn-rhythm" onclick="toggleRhythm()"
+            class="bg-yellow-300 hover:bg-yellow-200 active:scale-95 text-slate-900 font-extrabold px-5 py-3 rounded-2xl shadow-sm transition-all text-sm sm:text-base">
+            ▶️ おとを だす
+          </button>
+        </div>
+      </div>
+
+      <!-- 4つのステップカード -->
+      <div class="space-y-3.5">
+        <!-- ステップ1 -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-sky-100 flex items-start gap-3.5">
+          <div class="bg-sky-100 text-sky-700 font-extrabold text-lg w-12 h-12 rounded-2xl flex flex-col items-center justify-center shrink-0">
+            <span class="text-[10px] leading-none">STEP</span>
+            <span>1</span>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800">
+              ✋ ハイタッチ れんぞく ジャンプ（なわ なし）
+            </h3>
+            <p class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+              おうちの ひとの てに むかって、まえを みたまま 5かい〜10かい つづけて とぼう！<br>
+              <span class="text-sky-700 font-bold">ポイント：</span> したを みないから、しぜんに せなかが ピンと のびるよ。
+            </p>
+          </div>
+        </div>
+
+        <!-- ステップ2 -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-emerald-100 flex items-start gap-3.5">
+          <div class="bg-emerald-100 text-emerald-700 font-extrabold text-lg w-12 h-12 rounded-2xl flex flex-col items-center justify-center shrink-0">
+            <span class="text-[10px] leading-none">STEP</span>
+            <span>2</span>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800">
+              🛑 まわして → とめて → とびこす
+            </h3>
+            <p class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+              りょうてで なわを うしろから まえに まわして、あしの まえで ピタッと とめるよ。そのあと りょうあしで ピョンと とびこそう！<br>
+              <span class="text-emerald-700 font-bold">ポイント：</span> なれたら、とめる じかんを すこしずつ みじかく していこう。
+            </p>
+          </div>
+        </div>
+
+        <!-- ステップ3 -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-amber-100 flex items-start gap-3.5">
+          <div class="bg-amber-100 text-amber-700 font-extrabold text-lg w-12 h-12 rounded-2xl flex flex-col items-center justify-center shrink-0">
+            <span class="text-[10px] leading-none">STEP</span>
+            <span>3</span>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800">
+              🌟 とめずに 1かいだけ とぶ！
+            </h3>
+            <p class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+              まえを みたまま、なわが じめんに「パチン！」と あたる おとを きいて 1かいだけ ジャンプ！<br>
+              <span class="text-amber-700 font-bold">ポイント：</span> 1かい とべたら 大せいこう！
+            </p>
+          </div>
+        </div>
+
+        <!-- ステップ4 -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-purple-100 flex items-start gap-3.5">
+          <div class="bg-purple-100 text-purple-700 font-extrabold text-lg w-12 h-12 rounded-2xl flex flex-col items-center justify-center shrink-0">
+            <span class="text-[10px] leading-none">STEP</span>
+            <span>4</span>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800">
+              🐰 2かい チャレンジ！「トン・トン」とび
+            </h3>
+            <p class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+              1かい なわを こえたら、そのばで ちいさく もう1かい「トン」と はねて リズムを とろう。その いきおいで 2かいめの なわを こえるよ！<br>
+              <span class="text-purple-700 font-bold">ポイント：</span> せなかを まっすぐ にして、おなじ ばしょで とぶのが コツだよ。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="text-center py-4 text-xs text-slate-400 font-medium">
+    なわとび マスター ガイド — まいにち すこしずつ たのしく れんしゅうしよう！
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JavaScript：シミュレーター・タブ・リズム音                -->
+  <!-- ========================================================= -->
+  <script>
+    // =========================================================
+    // 1. タブ切り替えロジック
+    // =========================================================
+    function switchTab(tabName) {
+      const sections = ['sim', 'tips', 'practice'];
+      sections.forEach((name) => {
+        const sec = document.getElementById(`section-${name}`);
+        const btn = document.getElementById(`tab-${name}`);
+        if (name === tabName) {
+          sec.classList.remove('hidden');
+          btn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-sky-50');
+          btn.classList.add('bg-sky-500', 'text-white', 'shadow-sm');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-sky-50');
+          btn.classList.remove('bg-sky-500', 'text-white', 'shadow-sm');
+        }
+      });
+
+      // シミュレータータブに戻ったときにキャンバスサイズを再計算して描画
+      if (tabName === 'sim') {
+        requestAnimationFrame(() => {
+          resizeCanvas();
+          drawSimulation();
+        });
+      } else {
+        // 別タブに移動したらアニメーションとリズム音を停止
+        if (isPlaying) togglePlay();
+        if (isRhythmPlaying && tabName !== 'practice') toggleRhythm();
+      }
+    }
+
+    // =========================================================
+    // 2. シミュレーターの状態管理とキャンバスセットアップ
+    // =========================================================
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('sim-slider');
+    const progressLabel = document.getElementById('progress-label');
+    const phaseBadge = document.getElementById('phase-badge');
+
+    let simMode = 'fail'; // 'fail' | 'success' | 'compare'
+    let simProgress = 0;  // 0 ~ 100 (2回分のジャンプサイクル)
+    let isPlaying = false;
+    let isSlow = false;
+    let lastTimestamp = null;
+    let animFrameId = null;
+
+    // キャンバスをコンテナサイズ＆Retina対応でリサイズ
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // モード切り替え
+    function setSimMode(mode) {
+      simMode = mode;
+
+      // ボタンスタイルの更新
+      const btnFail = document.getElementById('mode-fail');
+      const btnSuccess = document.getElementById('mode-success');
+      const btnCompare = document.getElementById('mode-compare');
+
+      // すべてリセット
+      btnFail.className = 'mode-btn py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition-all flex flex-col items-center justify-center gap-0.5 bg-white text-rose-700 border-rose-200 hover:bg-rose-50';
+      btnSuccess.className = 'mode-btn py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition-all flex flex-col items-center justify-center gap-0.5 bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50';
+      btnCompare.className = 'mode-btn py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition-all flex flex-col items-center justify-center gap-0.5 bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50';
+
+      if (mode === 'fail') {
+        btnFail.className = 'mode-btn py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition-all flex flex-col items-center justify-center gap-0.5 bg-rose-500 text-white border-rose-600 shadow-md';
+      } else if (mode === 'success') {
+        btnSuccess.className = 'mode-btn py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition-all flex flex-col items-center justify-center gap-0.5 bg-emerald-500 text-white border-emerald-600 shadow-md';
+      } else {
+        btnCompare.className = 'mode-btn py-2.5 px-2 rounded-2xl font-extrabold text-xs sm:text-base border-2 transition-all flex flex-col items-center justify-center gap-0.5 bg-indigo-500 text-white border-indigo-600 shadow-md';
+      }
+
+      updateCommentary();
+      drawSimulation();
+    }
+
+    // スライダー操作イベント
+    slider.addEventListener('input', (e) => {
+      simProgress = parseFloat(e.target.value);
+      if (isPlaying) togglePlay(); // 手動操作時は自動再生を一時停止
+      progressLabel.textContent = `${Math.round(simProgress)}%`;
+      updateCommentary();
+      drawSimulation();
+    });
+
+    // 再生・一時停止
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      const playIcon = document.getElementById('play-icon');
+      const playText = document.getElementById('play-text');
+      const btnPlay = document.getElementById('btn-play');
+
+      if (isPlaying) {
+        if (simProgress >= 99.5) simProgress = 0;
+        playIcon.textContent = '⏸️';
+        playText.textContent = 'とめる';
+        btnPlay.classList.remove('bg-sky-500', 'hover:bg-sky-600');
+        btnPlay.classList.add('bg-amber-500', 'hover:bg-amber-600');
+        lastTimestamp = null;
+        animFrameId = requestAnimationFrame(animateLoop);
+      } else {
+        playIcon.textContent = '▶️';
+        playText.textContent = 'うごかす';
+        btnPlay.classList.add('bg-sky-500', 'hover:bg-sky-600');
+        btnPlay.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+      }
+    }
+
+    // スロー再生の切り替え
+    function toggleSlow() {
+      isSlow = !isSlow;
+      const btnSlow = document.getElementById('btn-slow');
+      const slowText = document.getElementById('slow-text');
+      if (isSlow) {
+        slowText.textContent = 'ゆっくり：オン';
+        btnSlow.classList.remove('bg-white', 'border-slate-300', 'text-slate-700');
+        btnSlow.classList.add('bg-amber-100', 'border-amber-400', 'text-amber-900');
+      } else {
+        slowText.textContent = 'ゆっくり：オフ';
+        btnSlow.classList.add('bg-white', 'border-slate-300', 'text-slate-700');
+        btnSlow.classList.remove('bg-amber-100', 'border-amber-400', 'text-amber-900');
+      }
+    }
+
+    // 最初からリセット
+    function resetSim() {
+      if (isPlaying) togglePlay();
+      simProgress = 0;
+      slider.value = 0;
+      progressLabel.textContent = '0%';
+      updateCommentary();
+      drawSimulation();
+    }
+
+    // アニメーションループ
+    function animateLoop(timestamp) {
+      if (!isPlaying) return;
+      if (lastTimestamp === null) lastTimestamp = timestamp;
+      const deltaSec = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      // 通常速度：約3.6秒で100%（2回分）、スロー：約8秒で100%
+      const speed = isSlow ? 12.5 : 28;
+      simProgress += deltaSec * speed;
+
+      if (simProgress >= 100) {
+        simProgress = 100;
+        slider.value = simProgress;
+        progressLabel.textContent = '100%';
+        updateCommentary();
+        drawSimulation();
+        togglePlay(); // 最後まで行ったら自動停止
+        return;
+      }
+
+      slider.value = simProgress;
+      progressLabel.textContent = `${Math.round(simProgress)}%`;
+      updateCommentary();
+      drawSimulation();
+      animFrameId = requestAnimationFrame(animateLoop);
+    }
+
+    // =========================================================
+    // 3. リアルタイム解説テキストの更新
+    // =========================================================
+    function updateCommentary() {
+      const box = document.getElementById('commentary-box');
+      const icon = document.getElementById('commentary-icon');
+      const title = document.getElementById('commentary-title');
+      const desc = document.getElementById('commentary-desc');
+      const t = simProgress;
+
+      // フェーズバッジ更新
+      if (t < 15) phaseBadge.textContent = 'じゅんび';
+      else if (t < 38) phaseBadge.textContent = '① 1かいめ';
+      else if (t < 58) phaseBadge.textContent = 'ちゃくち・つぎへ';
+      else if (t < 88) phaseBadge.textContent = '② 2かいめ';
+      else phaseBadge.textContent = 'けっか';
+
+      if (simMode === 'fail') {
+        box.className = 'rounded-2xl p-3.5 sm:p-4 border-2 transition-colors bg-rose-50 border-rose-200';
+        title.className = 'font-extrabold text-base sm:text-lg text-rose-800';
+
+        if (t < 16) {
+          icon.textContent = '👀';
+          title.textContent = 'したを みて しまっているよ！';
+          desc.textContent = 'なわを みようと して したを むくと、せなかが まるく なってしまうよ。';
+        } else if (t < 35) {
+          icon.textContent = '🦐';
+          title.textContent = '1かいめ：せなかが まるいまま ジャンプ！';
+          desc.textContent = 'うでを まえに ふりおろして、からだを まげながら なんとか 1かいめを とんだよ。';
+        } else if (t < 62) {
+          icon.textContent = '⚖️';
+          title.textContent = 'ちゃくち：まえに たおれそうで ドシン！';
+          desc.textContent = 'せなかが まるいから、まえに つんのめって かかとが ついちゃった！ つぎの ジャンプの じゅんびが できないよ。';
+        } else if (t < 80) {
+          icon.textContent = '💥';
+          title.textContent = '2かいめ：あしが うごかず ひっかかった！';
+          desc.textContent = 'バランスが くずれて ジャンプが まにあわず、なわが あしに あたって とまっちゃったよ。';
+        } else {
+          icon.textContent = '💡';
+          title.textContent = 'なぜ 2かいめが とべなかったの？';
+          desc.textContent = '「したを みる → せなかが まるくなる → まえに たおれて つぎが とべない」が げんいんだよ！「✨ せいこう」も みてみよう。';
+        }
+      } else if (simMode === 'success') {
+        box.className = 'rounded-2xl p-3.5 sm:p-4 border-2 transition-colors bg-emerald-50 border-emerald-200';
+        title.className = 'font-extrabold text-base sm:text-lg text-emerald-800';
+
+        if (t < 16) {
+          icon.textContent = '⭐';
+          title.textContent = 'まえを みて せなかを ピン！';
+          desc.textContent = 'あしもとを みないで、まっすぐ まえの おほしさまを みているよ。ひじも わきに ピタッ！';
+        } else if (t < 35) {
+          icon.textContent = '🚀';
+          title.textContent = '1かいめ：まっすぐ かるく「トン！」';
+          desc.textContent = 'せなかが まっすぐだから、つまさきで かるく きれいに なわを とびこせたよ！';
+        } else if (t < 60) {
+          icon.textContent = '🐰';
+          title.textContent = 'あいだで もう1かい「トン！」（リズムとび）';
+          desc.textContent = 'おなじ ばしょで かるく はねて リズムを とっているよ。バランスが ぜんぜん くずれないね！';
+        } else if (t < 86) {
+          icon.textContent = '✨';
+          title.textContent = '2かいめ：スムーズに クリア！';
+          desc.textContent = 'からだが まっすぐだから、2かいめの なわも らくらくと とびこせたよ！';
+        } else {
+          icon.textContent = '🎉';
+          title.textContent = '2かい れんぞく 大せいこう！';
+          desc.textContent = 'まえを みて まっすぐ とべば、3かい、4かいと どんどん つづけられるよ！';
+        }
+      } else {
+        // compare モード
+        box.className = 'rounded-2xl p-3.5 sm:p-4 border-2 transition-colors bg-indigo-50 border-indigo-200';
+        title.className = 'font-extrabold text-base sm:text-lg text-indigo-800';
+
+        if (t < 20) {
+          icon.textContent = '👀';
+          title.textContent = 'めせんと せなかの ちがいを みてね！';
+          desc.textContent = 'ひだり（しっぱい）は したを みて せなかが まるいよ。みぎ（せいこう）は まえを みて まっすぐ！';
+        } else if (t < 42) {
+          icon.textContent = '⬆️';
+          title.textContent = '1かいめ：どっちも とべたけど…';
+          desc.textContent = 'ひだりは からだが まえに かたむいて ちゃくち。みぎは おなじ ばしょに かるく ちゃくち！';
+        } else if (t < 72) {
+          icon.textContent = '⚡';
+          title.textContent = 'ここが わかれみち！';
+          desc.textContent = 'ひだりは バランスが くずれて とべない！ みぎは「トン・トン」と かるく 2かいめへ！';
+        } else {
+          icon.textContent = '🏆';
+          title.textContent = 'ぜんぜん ちがうね！';
+          desc.textContent = '「まえを みる」「せなかを まっすぐ」にするだけで、2かいめが こんなに かんたんに なるよ！';
+        }
+      }
+    }
+
+    // =========================================================
+    // 4. キャラクター＆なわとびの描画エンジン
+    // =========================================================
+
+    // 滑らかなサイン波ジャンプ補助関数
+    function jumpArc(t, start, end, height) {
+      if (t <= start || t >= end) return 0;
+      const u = (t - start) / (end - start);
+      return Math.sin(u * Math.PI) * height;
+    }
+
+    /**
+     * 1人分のジャンプシーンを描画する関数
+     * @param {number} cx - 描画エリアの中心X
+     * @param {number} groundY - 地面のY座標
+     * @param {number} scale - スケール係数
+     * @param {string} type - 'fail' | 'success'
+     * @param {number} t - 進行度 0 ~ 100
+     * @param {boolean} isSplit - 比較モードかどうか
+     */
+    function drawJumperScene(cx, groundY, scale, type, t, isSplit) {
+      ctx.save();
+
+      // 地面のライン
+      const halfW = isSplit ? 90 * scale : 180 * scale;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - halfW, groundY);
+      ctx.lineTo(cx + halfW, groundY);
+      ctx.stroke();
+
+      // 立ち位置の目安マット（中心がずれるのを視覚化）
+      ctx.fillStyle = type === 'fail' ? 'rgba(244, 63, 94, 0.14)' : 'rgba(16, 185, 129, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(cx, groundY + 2, 26 * scale, 5 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ラベル（比較モード用）
+      if (isSplit) {
+        ctx.font = `800 ${Math.max(12, Math.round(14 * scale))}px "M PLUS Rounded 1c", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = type === 'fail' ? '#e11d48' : '#059669';
+        ctx.fillText(type === 'fail' ? '❌ しっぱい' : '⭕ せいこう', cx, 24);
+      }
+
+      // =====================================================
+      // パラメータ計算（姿勢・ジャンプ高さ・位置ずれ・なわ角度）
+      // =====================================================
+      let jumpY = 0;         // 地面からの高さ
+      let xOffset = 0;       // 前へのつんのめり量（右向きが前）
+      let spineBend = 0;     // 背中の丸まり（ラジアン：正で前傾）
+      let headPitch = 0;     // 顔の向き（正で下向き）
+      let kneeBend = 0;      // 膝の曲がり具合
+      let armSwing = 0;      // 腕の振り回し量
+      let ropeAngle = 0;     // なわの回転角度（0=真上、PI/2=前、PI=足元、3PI/2=後ろ）
+      let isTripped = false; // 引っかかった状態
+      let showSparkle = false;
+      let showGroundHit = false;
+
+      if (type === 'success') {
+        // 【成功パターン】
+        // 1回目ジャンプ：t = 16 ~ 36
+        // 間のリズム跳び（トン！）：t = 40 ~ 55
+        // 2回目ジャンプ：t = 64 ~ 84
+        const j1 = jumpArc(t, 16, 36, 36 * scale);
+        const jMid = jumpArc(t, 40, 55, 16 * scale);
+        const j2 = jumpArc(t, 64, 84, 36 * scale);
+        jumpY = j1 + jMid + j2;
+
+        // まっすぐな姿勢
+        spineBend = 0.04;
+        headPitch = 0;
+        xOffset = 0;
+
+        // 着地のクッション（軽く膝を使う）
+        if ((t >= 35 && t <= 41) || (t >= 54 && t <= 64) || (t >= 83 && t <= 92)) {
+          kneeBend = 0.22;
+        } else if (jumpY > 5) {
+          kneeBend = 0.1;
+        }
+
+        // なわの角度（1回目: t=26で足元(PI)、2回目: t=74で足元(PI)）
+        // 1回転 = 48ユニット
+        ropeAngle = ((t - 26) / 48) * Math.PI * 2 + Math.PI;
+
+        // 地面にパチンと当たるタイミング
+        if ((t >= 22 && t <= 26) || (t >= 70 && t <= 74)) {
+          showGroundHit = true;
+        }
+        // 2回目クリア後のキラキラ
+        if (t >= 78) {
+          showSparkle = true;
+        }
+      } else {
+        // 【失敗パターン】
+        // 1回目ジャンプ：t = 17 ~ 35（前傾しながら苦し紛れに跳ぶ）
+        const j1 = jumpArc(t, 17, 35, 30 * scale);
+        jumpY = j1;
+
+        // 常に下を見て背中が丸い。着地後はさらに前傾がひどくなる
+        if (t < 35) {
+          spineBend = 0.42 + (t / 35) * 0.12;
+          headPitch = 0.55;
+        } else if (t < 68) {
+          spineBend = 0.55 + ((t - 35) / 33) * 0.2;
+          headPitch = 0.65;
+        } else {
+          // 引っかかって前のめり
+          spineBend = 0.82;
+          headPitch = 0.72;
+        }
+
+        // 1回目の着地で体が前に流れる（重心が前にずれる）
+        if (t >= 22 && t < 45) {
+          xOffset = ((t - 22) / 23) * 24 * scale;
+        } else if (t >= 45 && t < 72) {
+          xOffset = 24 * scale;
+        } else if (t >= 72) {
+          xOffset = 24 * scale + Math.min(1, (t - 72) / 15) * 10 * scale;
+        }
+
+        // 膝の曲がり（着地でドシンと沈み込んで戻れない）
+        if (t >= 17 && t < 35) {
+          kneeBend = 0.45; // 空中で足を曲げすぎ
+        } else if (t >= 35) {
+          kneeBend = 0.52; // 重たく沈み込む
+        } else {
+          kneeBend = 0.25;
+        }
+
+        // 腕を肩から大きく振り下ろしてしまう
+        armSwing = Math.sin(((t - 26) / 48) * Math.PI * 2) * 0.55;
+
+        // なわの角度：2回目（t=71あたり）で足に引っかかって止まる！
+        if (t < 71) {
+          ropeAngle = ((t - 26) / 48) * Math.PI * 2 + Math.PI;
+        } else {
+          isTripped = true;
+          // 足元少し手前で引っかかる
+          ropeAngle = Math.PI - 0.35;
+        }
+
+        if (t >= 22 && t <= 26) {
+          showGroundHit = true;
+        }
+      }
+
+      // 基準座標（キャラクターは右向き）
+      const charX = cx + xOffset;
+      const footY = groundY - jumpY;
+
+      // 体のパーツ長さ
+      const legLen = 36 * scale;
+      const torsoLen = 40 * scale;
+      const headR = 15 * scale;
+
+      // 腰の位置（膝が曲がると低くなる）
+      const hipY = footY - legLen * Math.cos(kneeBend);
+      const hipX = charX - legLen * Math.sin(kneeBend) * 0.25;
+
+      // 膝の位置
+      const kneeX = charX + legLen * 0.5 * Math.sin(kneeBend) * 0.85;
+      const kneeY = footY - legLen * 0.5 * Math.cos(kneeBend);
+
+      // 肩の位置（背中の曲がり具合で前に倒れる）
+      const shoulderX = hipX + Math.sin(spineBend) * torsoLen;
+      const shoulderY = hipY - Math.cos(spineBend) * torsoLen;
+
+      // 頭の中心
+      const headX = shoulderX + Math.sin(spineBend + headPitch * 0.45) * (headR + 5 * scale);
+      const headY = shoulderY - Math.cos(spineBend + headPitch * 0.45) * (headR + 5 * scale);
+
+      // 手（グリップ）の位置
+      const elbowX = shoulderX + Math.sin(spineBend + armSwing - 0.15) * (20 * scale);
+      const elbowY = shoulderY + Math.cos(spineBend + armSwing - 0.15) * (20 * scale);
+      const handX = elbowX + (type === 'fail' ? 22 * scale : 15 * scale) + Math.cos(ropeAngle) * (4 * scale);
+      const handY = elbowY + (type === 'fail' ? 6 * scale : 2 * scale) + Math.sin(ropeAngle) * (4 * scale);
+
+      // =====================================================
+      // 1) 奥側のなわ描画（体の後ろにあるとき）
+      // =====================================================
+      const normAngle = ((ropeAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const ropeBehind = normAngle > Math.PI * 1.1 && normAngle < Math.PI * 1.95;
+
+      function drawRope() {
+        ctx.save();
+        ctx.strokeStyle = isTripped ? '#ef4444' : '#f59e0b';
+        ctx.lineWidth = Math.max(3, 4 * scale);
+        ctx.lineCap = 'round';
+
+        const ropeRadiusX = 68 * scale;
+        const ropeRadiusY = 92 * scale;
+        // なわの先端（一番遠い点）
+        const tipX = handX + Math.sin(ropeAngle) * ropeRadiusX;
+        let tipY = handY - Math.cos(ropeAngle) * ropeRadiusY;
+
+        // 地面を突き抜けないようにクランプ
+        if (tipY > groundY - 2) tipY = groundY - 2;
+
+        if (isTripped) {
+          // 足に引っかかってたるんだ縄
+          ctx.beginPath();
+          ctx.moveTo(handX, handY);
+          ctx.quadraticCurveTo(charX + 22 * scale, footY - 12 * scale, charX + 4 * scale, footY - 8 * scale);
+          ctx.stroke();
+        } else {
+          // きれいな放物線（アーチ）
+          ctx.beginPath();
+          ctx.moveTo(handX, handY);
+          ctx.quadraticCurveTo(
+            (handX + tipX) * 0.5 + Math.sin(ropeAngle) * 18 * scale,
+            (handY + tipY) * 0.5 - Math.cos(ropeAngle) * 12 * scale,
+            tipX,
+            tipY
+          );
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      if (ropeBehind) drawRope();
+
+      // =====================================================
+      // 2) 成功パターンの目標スター（目線の先）
+      // =====================================================
+      if (type === 'success') {
+        const starX = cx + (isSplit ? 68 * scale : 115 * scale);
+        const starY = groundY - 96 * scale;
+        ctx.font = `${Math.round(20 * scale)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('⭐', starX, starY + 6 * scale);
+
+        // 目線の点線（まっすぐ前）
+        ctx.save();
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(headX + headR * 0.9, headY - 2 * scale);
+        ctx.lineTo(starX - 16 * scale, starY);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // 失敗パターンの目線（下向き・足元を見る）
+        ctx.save();
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(headX + headR * 0.6, headY + headR * 0.5);
+        ctx.lineTo(charX + 26 * scale, groundY - 4 * scale);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // =====================================================
+      // 3) 影の描画（ジャンプ高さで薄く・小さくなる）
+      // =====================================================
+      const shadowScale = Math.max(0.45, 1 - jumpY / (90 * scale));
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(charX, groundY + 1, 18 * scale * shadowScale, 4 * scale * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // =====================================================
+      // 4) キャラクター描画
+      // =====================================================
+      // 脚（後ろ脚→前脚）
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // ズボン・脚
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 8 * scale;
+      ctx.beginPath();
+      ctx.moveTo(hipX, hipY);
+      ctx.lineTo(kneeX, kneeY);
+      ctx.lineTo(charX, footY - 4 * scale);
+      ctx.stroke();
+
+      // くつ
+      ctx.fillStyle = type === 'fail' ? '#fb7185' : '#38bdf8';
+      ctx.beginPath();
+      ctx.ellipse(charX + 5 * scale, footY - 3 * scale, 9 * scale, 4.5 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // 胴体（背中のカーブがはっきり分かるように描画）
+      ctx.strokeStyle = type === 'fail' ? '#f43f5e' : '#10b981';
+      ctx.lineWidth = 15 * scale;
+      ctx.beginPath();
+      ctx.moveTo(hipX, hipY);
+      if (type === 'fail') {
+        // 丸まった背中（ベジェ曲線）
+        const ctrlX = (hipX + shoulderX) * 0.5 - 12 * scale;
+        const ctrlY = (hipY + shoulderY) * 0.5 - 4 * scale;
+        ctx.quadraticCurveTo(ctrlX, ctrlY, shoulderX, shoulderY);
+      } else {
+        // まっすぐな背中
+        ctx.lineTo(shoulderX, shoulderY);
+      }
+      ctx.stroke();
+
+      // 背骨の強調ガイドライン（子どもに姿勢の違いを伝える）
+      ctx.save();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5 * scale;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(hipX, hipY);
+      if (type === 'fail') {
+        const ctrlX = (hipX + shoulderX) * 0.5 - 12 * scale;
+        const ctrlY = (hipY + shoulderY) * 0.5 - 4 * scale;
+        ctx.quadraticCurveTo(ctrlX, ctrlY, shoulderX, shoulderY);
+      } else {
+        ctx.lineTo(shoulderX, shoulderY);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 頭
+      ctx.fillStyle = '#fde68a';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(headX, headY, headR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 髪の毛（前髪と頭頂部）
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(headX - 2 * scale, headY - 3 * scale, headR * 0.95, Math.PI * 0.95, Math.PI * 2.05);
+      ctx.fill();
+
+      // 目（向きを反映）
+      const eyeOffsetX = Math.cos(headPitch) * headR * 0.45;
+      const eyeOffsetY = Math.sin(headPitch) * headR * 0.45;
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(headX + eyeOffsetX + 2 * scale, headY + eyeOffsetY, 2.3 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 口（成功は笑顔、引っかかり時は困り顔）
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      if (isTripped) {
+        ctx.arc(headX + eyeOffsetX + 1 * scale, headY + eyeOffsetY + 7 * scale, 3 * scale, Math.PI, Math.PI * 2);
+      } else if (type === 'success') {
+        ctx.arc(headX + eyeOffsetX + 1 * scale, headY + eyeOffsetY + 4 * scale, 3.5 * scale, 0.1 * Math.PI, 0.9 * Math.PI);
+      } else {
+        ctx.moveTo(headX + eyeOffsetX - 1 * scale, headY + eyeOffsetY + 6 * scale);
+        ctx.lineTo(headX + eyeOffsetX + 4 * scale, headY + eyeOffsetY + 6 * scale);
+      }
+      ctx.stroke();
+
+      // 腕
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 6.5 * scale;
+      ctx.beginPath();
+      ctx.moveTo(shoulderX, shoulderY + 3 * scale);
+      ctx.lineTo(elbowX, elbowY);
+      ctx.lineTo(handX, handY);
+      ctx.stroke();
+
+      // グリップ（持ち手）
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 4.5 * scale;
+      ctx.beginPath();
+      ctx.moveTo(handX - 4 * scale, handY);
+      ctx.lineTo(handX + 7 * scale, handY + 2 * scale);
+      ctx.stroke();
+
+      // =====================================================
+      // 5) 手前側のなわ描画
+      // =====================================================
+      if (!ropeBehind) drawRope();
+
+      // =====================================================
+      // 6) エフェクト（パチン！・ひっかかり・キラキラ・リズム文字）
+      // =====================================================
+      if (showGroundHit) {
+        ctx.font = `800 ${Math.round(13 * scale)}px "M PLUS Rounded 1c", sans-serif`;
+        ctx.fillStyle = '#d97706';
+        ctx.textAlign = 'center';
+        ctx.fillText('パチン！', charX + 26 * scale, groundY - 8 * scale);
+      }
+
+      if (type === 'success') {
+        if (t >= 18 && t <= 34) {
+          ctx.font = `800 ${Math.round(15 * scale)}px "M PLUS Rounded 1c", sans-serif`;
+          ctx.fillStyle = '#059669';
+          ctx.textAlign = 'center';
+          ctx.fillText('トン！(1かいめ)', charX, headY - headR - 14 * scale);
+        } else if (t >= 41 && t <= 55) {
+          ctx.font = `800 ${Math.round(13 * scale)}px "M PLUS Rounded 1c", sans-serif`;
+          ctx.fillStyle = '#7c3aed';
+          ctx.textAlign = 'center';
+          ctx.fillText('トン(リズム)', charX, headY - headR - 12 * scale);
+        } else if (t >= 66 && t <= 84) {
+          ctx.font = `800 ${Math.round(15 * scale)}px "M PLUS Rounded 1c", sans-serif`;
+          ctx.fillStyle = '#059669';
+          ctx.textAlign = 'center';
+          ctx.fillText('トン！(2かいめ)', charX, headY - headR - 14 * scale);
+        }
+
+        if (showSparkle) {
+          ctx.font = `${Math.round(18 * scale)}px sans-serif`;
+          ctx.fillText('✨', headX - 28 * scale, headY - 12 * scale);
+          ctx.fillText('✨', headX + 28 * scale, headY - 18 * scale);
+        }
+      }
+
+      if (type === 'fail') {
+        if (t >= 35 && t < 71) {
+          ctx.font = `800 ${Math.round(13 * scale)}px "M PLUS Rounded 1c", sans-serif`;
+          ctx.fillStyle = '#e11d48';
+          ctx.textAlign = 'center';
+          ctx.fillText('ドシン！まえにずれた', charX, headY - headR - 12 * scale);
+        }
+        if (isTripped) {
+          ctx.font = `800 ${Math.round(16 * scale)}px "M PLUS Rounded 1c", sans-serif`;
+          ctx.fillStyle = '#dc2626';
+          ctx.textAlign = 'center';
+          ctx.fillText('💥 ひっかかった！', charX + 10 * scale, headY - headR - 14 * scale);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // シミュレーション全体の描画エントリーポイント
+    function drawSimulation() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (!wrapper) return;
+      const w = wrapper.clientWidth;
+      const h = wrapper.clientHeight;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const groundY = h - 32;
+      const baseScale = Math.min(w / 360, h / 260);
+
+      if (simMode === 'compare') {
+        // 中央の区切り線
+        ctx.save();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(w / 2, 12);
+        ctx.lineTo(w / 2, h - 12);
+        ctx.stroke();
+        ctx.restore();
+
+        const splitScale = Math.min((w / 2) / 210, h / 260);
+        drawJumperScene(w * 0.25, groundY, splitScale, 'fail', simProgress, true);
+        drawJumperScene(w * 0.75, groundY, splitScale, 'success', simProgress, true);
+      } else {
+        const singleScale = Math.min(1.25, Math.max(0.85, baseScale));
+        drawJumperScene(w * 0.48, groundY, singleScale, simMode, simProgress, false);
+      }
+    }
+
+    // =========================================================
+    // 5. Web Audio API を使った「トン・トン」リズムメトロノーム
+    // =========================================================
+    let audioCtx = null;
+    let isRhythmPlaying = false;
+    let rhythmTimer = null;
+    let beatCount = 0;
+
+    function playTone(freq, duration) {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (err) {
+        // オーディオ再生が制限されている環境では静かに無視
+        console.warn('Audio error:', err);
+      }
+    }
+
+    function toggleRhythm() {
+      const btn = document.getElementById('btn-rhythm');
+      const indicator = document.getElementById('beat-indicator');
+      isRhythmPlaying = !isRhythmPlaying;
+
+      if (isRhythmPlaying) {
+        btn.textContent = '⏹️ とめる';
+        btn.classList.remove('bg-yellow-300', 'hover:bg-yellow-200');
+        btn.classList.add('bg-rose-400', 'hover:bg-rose-300', 'text-white');
+        beatCount = 0;
+
+        const tick = () => {
+          const isMainJump = beatCount % 2 === 0;
+          // 1回目（なわを越える）：少し高い音、2回目（小リズム）：優しい低めの音
+          playTone(isMainJump ? 660 : 440, 0.14);
+
+          indicator.textContent = isMainJump ? 'トン！' : 'トン';
+          indicator.classList.remove('pulse-pop', 'bg-yellow-300', 'text-slate-900', 'bg-white/20', 'text-white');
+          void indicator.offsetWidth; // リフローでアニメーション再発火
+          indicator.classList.add('pulse-pop');
+
+          if (isMainJump) {
+            indicator.classList.add('bg-yellow-300', 'text-slate-900');
+          } else {
+            indicator.classList.add('bg-white/20', 'text-white');
+          }
+          beatCount++;
+        };
+
+        tick();
+        rhythmTimer = setInterval(tick, 480); // 1回旋2跳躍にちょうどよいゆったりリズム
+      } else {
+        btn.textContent = '▶️ おとを だす';
+        btn.classList.add('bg-yellow-300', 'hover:bg-yellow-200');
+        btn.classList.remove('bg-rose-400', 'hover:bg-rose-300', 'text-white');
+        indicator.textContent = 'トン';
+        indicator.classList.remove('bg-yellow-300', 'text-slate-900');
+        indicator.classList.add('bg-white/20', 'text-white');
+        if (rhythmTimer) clearInterval(rhythmTimer);
+      }
+    }
+
+    // =========================================================
+    // 6. 初期化＆リサイズ対応
+    // =========================================================
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      drawSimulation();
+    });
+
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      updateCommentary();
+      drawSimulation();
+    });
+  </script>
+</body>
+</html>
